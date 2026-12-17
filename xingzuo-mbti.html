@@ -45,11 +45,11 @@ h1 .hl{color:#ffc2d9}
 <p class="subtitle">处女座的 INTJ 和双鱼座的 ENFP，恋爱起来完全是两个物种。<b>选你的星座，答 25 道场景题</b>，看看你的专属组合、情感系（月光系？重力系？）和最配的那个人。</p>
 <div class="card"><b>先选你的星座</b><div class="zgrid" id="zgrid"></div></div>
 <button class="btn" id="startBtn" disabled>选好星座，开始测试</button>
-<p class="meta">25 题 · 约 4 分钟 · 凭第一感觉选</p>
+<p class="meta">25 题 · 约 3 分钟 · 单选多选混合 · 凭第一感觉选</p>
 </section>
 <section id="quiz" class="hidden">
 <div class="top"><button class="back" id="backBtn">←</button><div class="bar"><i id="barFill"></i></div><span class="qnum" id="qnum"></span></div>
-<div class="card"><p class="qtext" id="qtext"></p><p class="hint">可多选，选 1–3 个最像你的</p><div id="opts"></div><button class="btn" id="nextBtn" disabled style="margin-top:14px">下一题</button></div>
+<div class="card"><p class="qtext" id="qtext"></p><p class="hint" id="qhint"></p><div id="opts"></div><button class="btn" id="nextBtn" disabled style="margin-top:14px">下一题</button></div>
 </section>
 <section id="result" class="hidden">
 <div class="card" id="resultCard"></div>
@@ -86,6 +86,9 @@ const Q=[
 ["JP","聊到买房/定居这种大事，你的风格是？",[["算预算、看地段，一步步推进","J"],["先定时间表，再分工落实","J"],["越早规划越安心，不喜欢悬着","J"],["先享受生活，时机到了自然定","P"],["看看再说，说不定想法会变","P"],["跟着感觉走，缘分到了就有家","P"]]],
 ["EI","恋爱里你需要多少「自己的时间」？",[["很少，我喜欢黏在一起热热闹闹","E"],["一起玩比独处开心多了","E"],["有空就想见面，见不到就视频","E"],["每天得留点时间给自己回血","I"],["再爱也要有各自的空间","I"],["独处不够，我会变得烦躁","I"]]]
 ];
+// 题型混合：13题单选(4选项,点选自动下一题) + 12题多选(6选项选1-3个)，维度分布均衡
+const SINGLE=new Set([0,2,5,7,10,12,13,14,15,21,22,23,24]);
+Q.forEach((q,i)=>{if(SINGLE.has(i)){q[2]=[0,2,3,5].map(k=>q[2][k]);q.push("single")}else q.push("multi")});
 const Z=[
 ["白羊座","3.21-4.19","火","热烈直球","爱就大声说，不爱也藏不住。你的感情像火，点着了全场都看得见，暧昧拉扯对你来说太磨人，喜欢就冲。","对方磨磨唧唧不表态","被冷处理、被吊着胃口"],
 ["金牛座","4.20-5.20","土","慢热长情","你爱得慢但爱得久，一旦认定就是细水长流。好吃的、舒服的日常、实实在在的陪伴，比甜言蜜语更让你心动。","对方花钱大手大脚还不跟你商量","被催着表态、生活节奏被打乱"],
@@ -142,13 +145,22 @@ let zi=-1,cur=0,answers=Q.map(()=>[]);
 const $=id=>document.getElementById(id);
 Z.forEach((z,i)=>{const b=document.createElement("button");b.className="zbtn";b.innerHTML=z[0]+"<small>"+z[1]+"</small>";b.onclick=()=>{zi=i;document.querySelectorAll(".zbtn").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");$("startBtn").disabled=false;$("startBtn").textContent="我是"+z[0]+"，开始测试"};$("zgrid").appendChild(b)});
 $("startBtn").onclick=()=>{$("home").classList.add("hidden");$("quiz").classList.remove("hidden");cur=0;render()};
+let advancing=false;
 function render(){
- const q=Q[cur];$("qnum").textContent=(cur+1)+" / 25";$("barFill").style.width=((cur)/25*100)+"%";
- $("qtext").textContent=q[1];const box=$("opts");box.innerHTML="";
+ const q=Q[cur],single=q[3]==="single";advancing=false;
+ $("qnum").textContent=(cur+1)+" / 25";$("barFill").style.width=((cur)/25*100)+"%";
+ $("qtext").textContent=q[1];
+ $("qhint").textContent=single?"单选 · 点一个自动下一题":"多选 · 选 1–3 个最像你的";
+ const box=$("opts");box.innerHTML="";
  q[2].forEach((o,i)=>{const b=document.createElement("button");b.className="opt"+(answers[cur].includes(i)?" sel":"");b.textContent=o[0];
-  b.onclick=()=>{const a=answers[cur];const p=a.indexOf(i);
+  b.onclick=()=>{
+   if(single){if(advancing)return;advancing=true;answers[cur]=[i];
+    box.querySelectorAll(".opt").forEach((x,k)=>x.classList.toggle("sel",k===i));
+    const at=cur;setTimeout(()=>{if(cur!==at)return;if(cur<24){cur++;render()}else showResult()},200);return}
+   const a=answers[cur];const p=a.indexOf(i);
    if(p>=0)a.splice(p,1);else{if(a.length>=3){toast("最多选 3 个");return}a.push(i)}
    render();};box.appendChild(b)});
+ $("nextBtn").style.display=single?"none":"block";
  $("nextBtn").disabled=answers[cur].length===0;
  $("nextBtn").textContent=cur===24?"看我的结果 ✦":"下一题";
  $("backBtn").style.visibility=cur===0?"hidden":"visible";
