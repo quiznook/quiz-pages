@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>吃商测试</title>
+<style>
+:root{
+--bg:#ffffff;
+--bg-dot:#f3e7d7;
+--ink:#2b2118;
+--ink-soft:#6f5f4f;
+--card:#ffffff;
+--line:#2b2118;
+--red:#e23a2e;
+--red-deep:#c22a1f;
+--mustard:#f5b921;
+--teal:#12836f;
+--pink:#fdeee9;
+--shadow:#2b2118;
+--option-bg:#ffffff;
+--option-hover:#fff6ea;
+--track:#f0e2cf;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#1d1712;
+--bg-dot:#2c231a;
+--ink:#f7ecdd;
+--ink-soft:#c4ae94;
+--card:#2a211a;
+--line:#f7ecdd;
+--red:#ff5a47;
+--red-deep:#ff7a66;
+--mustard:#ffc53d;
+--teal:#2fbf9f;
+--pink:#3a2620;
+--shadow:#000000;
+--option-bg:#2a211a;
+--option-hover:#352a20;
+--track:#3d2f23;
+}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+background:var(--bg);
+background-image:radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px);
+background-size:22px 22px;
+color:var(--ink);
+min-height:100dvh;
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+.hidden{display:none!important}
+
+/* ---------- intro ---------- */
+.badge{
+display:inline-block;background:var(--mustard);color:#2b2118;
+font-size:13px;font-weight:700;letter-spacing:.12em;
+padding:5px 12px;border:2px solid var(--line);border-radius:999px;
+transform:rotate(-2deg);
+}
+h1.title{
+font-size:clamp(52px,16vw,76px);line-height:1.08;margin:16px 0 4px;
+font-weight:900;letter-spacing:.02em;
+}
+h1.title .hl{
+background:linear-gradient(transparent 58%, var(--mustard) 58%, var(--mustard) 92%, transparent 92%);
+padding:0 2px;
+}
+.subtitle{font-size:17px;line-height:1.65;color:var(--ink-soft);margin:10px 0 0}
+.subtitle b{color:var(--ink)}
+.doodles{display:flex;gap:14px;align-items:flex-end;margin:22px 0 4px}
+.doodles svg{display:block}
+.types-preview{
+display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 6px;
+}
+.type-chip{
+border:2px solid var(--line);border-radius:14px;background:var(--card);
+padding:12px 14px;box-shadow:3px 3px 0 var(--shadow);
+}
+.type-chip .t-name{font-weight:800;font-size:16px}
+.type-chip .t-desc{font-size:13px;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+.type-chip:nth-child(1) .t-name{color:var(--red)}
+.type-chip:nth-child(2) .t-name{color:var(--teal)}
+.type-chip:nth-child(3) .t-name{color:#d98a00}
+.type-chip:nth-child(4) .t-name{color:#7a4fd0}
+@media (prefers-color-scheme: dark){
+.type-chip:nth-child(3) .t-name{color:var(--mustard)}
+.type-chip:nth-child(4) .t-name{color:#b79af5}
+}
+.meta-line{font-size:14px;color:var(--ink-soft);margin:18px 0 14px;text-align:center}
+.btn{
+display:block;width:100%;min-height:56px;border:2.5px solid var(--line);
+border-radius:16px;background:var(--red);color:#fff;
+font-family:inherit;font-size:19px;font-weight:800;letter-spacing:.06em;
+cursor:pointer;box-shadow:4px 4px 0 var(--shadow);
+transition:transform .08s ease, box-shadow .08s ease;
+}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.secondary{background:var(--card);color:var(--ink)}
+.btn.mustard{background:var(--mustard);color:#2b2118}
+
+/* ---------- quiz ---------- */
+.quiz-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.back-btn{
+flex:0 0 auto;min-width:44px;min-height:44px;border:2px solid var(--line);
+border-radius:12px;background:var(--card);color:var(--ink);
+font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.back-btn:disabled{opacity:.3;cursor:default}
+.progress-track{
+flex:1;height:14px;border:2px solid var(--line);border-radius:999px;
+background:var(--track);overflow:hidden;
+}
+.progress-fill{
+height:100%;width:0%;border-radius:999px;
+background:repeating-linear-gradient(-45deg,var(--red) 0 10px,var(--red-deep) 10px 20px);
+transition:width .35s ease;
+}
+.progress-num{font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.q-city{
+display:inline-block;margin-top:18px;font-size:13px;font-weight:700;
+letter-spacing:.14em;color:var(--teal);
+}
+.q-text{font-size:clamp(23px,6.4vw,29px);font-weight:800;line-height:1.45;margin:6px 0 22px}
+.options{display:flex;flex-direction:column;gap:12px}
+.option{
+display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+min-height:62px;padding:14px 16px;border:2.5px solid var(--line);
+border-radius:16px;background:var(--option-bg);color:var(--ink);
+font-family:inherit;font-size:17px;line-height:1.5;cursor:pointer;
+box-shadow:3px 3px 0 var(--shadow);
+transition:transform .08s ease, background .12s ease, box-shadow .08s ease;
+}
+.option:hover{background:var(--option-hover)}
+.option:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.option .letter{
+flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+font-weight:900;font-size:16px;background:var(--pink);
+}
+.option.selected{background:var(--mustard);color:#2b2118}
+.option.selected .letter{background:var(--red);color:#fff;border-color:#2b2118}
+.quiz-hint{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:20px}
+
+/* ---------- result ---------- */
+.poster{
+background:var(--red);border:2.5px solid var(--line);border-radius:24px;
+padding:14px;box-shadow:5px 5px 0 var(--shadow);
+background-image:radial-gradient(rgba(255,255,255,.22) 1.6px, transparent 1.7px);
+background-size:20px 20px;
+}
+.poster-inner{
+background:#fffdf7;color:#2b2118;border:2px dashed #d9c3a5;border-radius:16px;
+padding:26px 22px 24px;text-align:center;
+}
+.poster-kicker{font-size:13px;font-weight:700;letter-spacing:.3em;color:#c22a1f}
+.poster-title{font-size:clamp(38px,11vw,52px);font-weight:900;line-height:1.15;margin:10px 0 2px}
+.poster-tagline{font-size:17px;font-weight:700;color:#12836f;margin:4px 0 0}
+.score-row{
+display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0 4px;
+}
+.score-num{
+font-size:76px;font-weight:900;line-height:1;color:#e23a2e;
+font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+.score-label{text-align:left;font-size:14px;line-height:1.6;color:#6f5f4f;font-weight:700}
+.score-label .big{font-size:17px;color:#2b2118}
+.combo{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.combo-chip{
+border:2px solid #2b2118;border-radius:999px;padding:6px 14px;
+font-size:14px;font-weight:800;background:#fff;
+}
+.combo-chip.main{background:#f5b921}
+.combo-chip .role{font-weight:600;color:#6f5f4f;font-size:12px;margin-right:5px}
+.poster-comment{
+font-size:16.5px;line-height:1.75;text-align:left;margin:18px 2px 0;color:#3d2f22;
+}
+.poster-scene{
+margin-top:16px;background:#fdeee9;border-radius:12px;padding:12px 14px;
+font-size:15px;line-height:1.6;text-align:left;
+}
+.poster-scene b{color:#c22a1f}
+.dist{margin-top:20px;text-align:left}
+.dist-title{font-size:13px;font-weight:700;letter-spacing:.16em;color:#6f5f4f;margin-bottom:10px}
+.dist-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px}
+.dist-name{flex:0 0 74px;font-weight:700}
+.dist-track{flex:1;height:12px;background:#f0e2cf;border-radius:999px;overflow:hidden}
+.dist-fill{height:100%;border-radius:999px;width:0;transition:width .7s ease}
+.dist-count{flex:0 0 34px;text-align:right;font-variant-numeric:tabular-nums;color:#6f5f4f;font-weight:700}
+.poster-foot{margin-top:18px;font-size:12.5px;color:#a08a6f;letter-spacing:.1em}
+.result-actions{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.result-actions .row{display:flex;gap:12px}
+.result-actions .row .btn{flex:1;font-size:16px;min-height:52px}
+.toast{
+position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+background:#2b2118;color:#fff;font-size:15px;font-weight:600;
+padding:12px 20px;border-radius:999px;transition:all .25s ease;z-index:50;
+max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- save modal ---------- */
+.modal{
+position:fixed;inset:0;background:rgba(20,12,6,.72);z-index:60;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.modal{overflow-y:auto}
+.modal img{width:min(88vw,400px);height:auto;max-height:64dvh;object-fit:contain;border-radius:14px;display:block;flex:0 0 auto}
+.modal p{color:#fff;font-size:15px;margin:16px 0 12px;text-align:center;line-height:1.6}
+.modal .btn{max-width:320px}
+
+@media (prefers-reduced-motion: reduce){
+*{transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<!-- intro -->
+<section id="screen-intro">
+<span class="badge">免费测 · 15 题</span>
+<h1 class="title">你的<span class="hl">吃商</span><br>有多高？</h1>
+<p class="subtitle">吃商不是吃得多贵，是<b>会不会吃</b>：会找店、会点菜、懂吃法、吃得出好坏。走遍全国各地的饭桌，测测你是哪一种吃货。</p>
+
+<div class="doodles" aria-hidden="true">
+<svg width="86" height="64" viewBox="0 0 86 64" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round">
+<path d="M30 6c-4 6 4 8 0 14" stroke="var(--red)"/>
+<path d="M46 4c-4 6 4 8 0 14" stroke="var(--mustard)"/>
+<path d="M62 6c-4 6 4 8 0 14" stroke="var(--teal)"/>
+<path d="M8 28h70c0 16-13 28-35 28S8 44 8 28Z" fill="var(--pink)"/>
+<path d="M30 60h26"/>
+</svg>
+<svg width="46" height="64" viewBox="0 0 46 64" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round">
+<path d="M30 8c8 14 6 34-8 48-3 3-8 1-7-3C17 38 22 20 30 8Z" fill="var(--red)"/>
+<path d="M30 8c2-4 6-6 10-6-1 4-3 7-7 8" fill="var(--teal)"/>
+</svg>
+<svg width="74" height="52" viewBox="0 0 74 52" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round">
+<path d="M8 42c-2-14 12-28 29-28s31 14 29 28c-8 4-16-3-24 0-4 2-8 2-12 0-7-3-14 3-22 0Z" fill="var(--card)"/>
+<path d="M22 22c2 4 2 8 0 12M37 18c2 5 2 10 0 15M52 22c2 4 2 8 0 12" stroke="var(--mustard)"/>
+</svg>
+</div>
+
+<div class="types-preview">
+<div class="type-chip"><div class="t-name">巷子雷达</div><div class="t-desc">专找没招牌的小店，越破越香</div></div>
+<div class="type-chip"><div class="t-name">点菜军师</div><div class="t-desc">菜单交给他，一桌人都稳了</div></div>
+<div class="type-chip"><div class="t-name">仪式感玩家</div><div class="t-desc">环境对了，味道自动加倍</div></div>
+<div class="type-chip"><div class="t-name">干饭锦鲤</div><div class="t-desc">随便进一家店都能点到招牌菜</div></div>
+</div>
+
+<p class="meta-line">主类型 + 副类型组合，共 12 种结果 · 约 2 分钟</p>
+<button class="btn" id="btn-start" type="button">开吃，开始测试</button>
+</section>
+
+<!-- quiz -->
+<section id="screen-quiz" class="hidden">
+<div class="quiz-top">
+<button class="back-btn" id="btn-back" type="button" aria-label="上一题">←</button>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+<div class="progress-num" id="progress-num">1 / 15</div>
+</div>
+<div aria-live="polite">
+<span class="q-city" id="q-city"></span>
+<h2 class="q-text" id="q-text"></h2>
+</div>
+<div class="options" id="options"></div>
+<p class="quiz-hint">凭第一感觉选，没有对错</p>
+</section>
+
+<!-- result -->
+<section id="screen-result" class="hidden">
+<div class="poster" id="poster">
+<div class="poster-inner">
+<div class="poster-kicker">吃 商 测 试 结 果</div>
+<div class="poster-title" id="r-title"></div>
+<p class="poster-tagline" id="r-tagline"></p>
+<div class="score-row">
+<div class="score-num" id="r-score"></div>
+<div class="score-label"><span class="big">吃商指数</span><br>满分 99</div>
+</div>
+<div class="combo" id="r-combo"></div>
+<p class="poster-comment" id="r-comment"></p>
+<div class="poster-scene" id="r-scene"></div>
+<div class="dist">
+<div class="dist-title">你的吃商成分</div>
+<div id="r-dist"></div>
+</div>
+<div class="poster-foot">— 吃商测试 · 你也来测测 —</div>
+</div>
+</div>
+<div class="result-actions">
+<button class="btn mustard" id="btn-save" type="button">保存结果图</button>
+<div class="row">
+<button class="btn secondary" id="btn-copy" type="button">复制结果文案</button>
+<button class="btn secondary" id="btn-retry" type="button">再测一次</button>
+</div>
+</div>
+</section>
+
+</main>
+
+<div class="modal hidden" id="save-modal" role="dialog" aria-modal="true" aria-label="保存结果图">
+<img id="save-img" alt="吃商测试结果图" />
+<p>长按图片保存到相册，再发到微信里<br>看看朋友的吃商有没有你高</p>
+<button class="btn secondary" id="btn-close-modal" type="button">关闭</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var TYPES = {
+A: { name: "巷子雷达", color: "#e23a2e"},
+B: { name: "点菜军师", color: "#12836f"},
+C: { name: "仪式感玩家", color: "#d98a00"},
+D: { name: "干饭锦鲤", color: "#7a4fd0"}
+};
+
+/* 题目、选项顺序与隐藏类型对应关系按定稿文件，未作改动 */
+var QUESTIONS = [
+{ city: "你的城市", q: "朋友来你的城市玩，你带他吃第一顿，会选？", options: [
+{ text: "提前订好的景观餐厅", type: "C"},
+{ text: "你常去的那家小馆子，老板认识你", type: "A"},
+{ text: "打开点评选评分最高的那家", type: "B"},
+{ text: "路过哪家顺眼进哪家", type: "D"}]},
+{ city: "重庆", q: "去重庆，火锅店排队 80 桌，你会？", options: [
+{ text: "换一家本地人多的社区火锅", type: "A"},
+{ text: "排着，顺便买杯冰粉", type: "D"},
+{ text: "去商场里环境好的那家", type: "C"},
+{ text: "随便找家不排队的，吃完逛街", type: "B"}]},
+{ city: "饭桌上", q: "点菜时服务员推荐今日特价菜，你会？", options: [
+{ text: "问清是什么食材再决定", type: "B"},
+{ text: "先看同桌人想不想吃", type: "D"},
+{ text: "特价的一般不出错，点", type: "A"},
+{ text: "不点，我只点我想吃的", type: "C"}]},
+{ city: "小龙虾季", q: "吃小龙虾，你最在意的是？", options: [
+{ text: "虾线去没去干净", type: "B"},
+{ text: "口味对不对，十三香还是蒜蓉", type: "A"},
+{ text: "摆盘和配菜好不好看", type: "C"},
+{ text: "个头大不大，肉多不多", type: "D"}]},
+{ city: "兰州", q: "去兰州，早上七点你会出现在哪？", options: [
+{ text: "牛肉面馆门口排头汤", type: "A"},
+{ text: "酒店餐厅吃自助", type: "B"},
+{ text: "网红咖啡馆", type: "C"},
+{ text: "睡到自然醒，午饭一起吃", type: "D"}]},
+{ city: "第一口", q: "一道菜你吃第一口就知道好坏，靠的是？", options: [
+{ text: "食材新不新鲜", type: "A"},
+{ text: "调味平不平衡", type: "B"},
+{ text: "温度对不对，热菜要烫", type: "C"},
+{ text: "说不上来，好吃就是好吃", type: "D"}]},
+{ city: "朋友请客", q: "朋友请客点了一桌你不爱吃的，你会？", options: [
+{ text: "每样尝一口，找能吃的", type: "D"},
+{ text: "主动加两个自己爱吃的菜", type: "B"},
+{ text: "拍照发朋友圈，夸好吃", type: "C"},
+{ text: "吃米饭吃饱，回家再吃", type: "A"}]},
+{ city: "顺德", q: "去顺德，你的必吃是？", options: [
+{ text: "鱼生，要现杀现拌的", type: "A"},
+{ text: "双皮奶加姜撞奶", type: "C"},
+{ text: "渔人码头的网红店", type: "B"},
+{ text: "容边排骨饭，干饭人首选", type: "D"}]},
+{ city: "收藏夹", q: "你收藏夹里最多的店是？", options: [
+{ text: "没收藏，好吃的都记在脑子里", type: "A"},
+{ text: "按菜系分类收藏的店", type: "B"},
+{ text: "拍照好看的店", type: "C"},
+{ text: "朋友推荐过还没去的店", type: "D"}]},
+{ city: "日料店", q: "吃日料，你点单的顺序是？", options: [
+{ text: "先点刺身，看鱼新鲜度", type: "A"},
+{ text: "先点寿司拼盘，稳妥", type: "B"},
+{ text: "先点颜值高的卷物", type: "C"},
+{ text: "先点拉面或饭，垫底", type: "D"}]},
+{ city: "凌晨一点", q: "凌晨饿醒，你会？", options: [
+{ text: "下楼找夜宵摊，炒粉加蛋", type: "A"},
+{ text: "煮包方便面加青菜鸡蛋", type: "B"},
+{ text: "点一份精致的轻食外卖", type: "C"},
+{ text: "喝水忍到天亮", type: "D"}]},
+{ city: "武汉", q: "去武汉过早，你选哪样？", options: [
+{ text: "热干面，站着吃才对味", type: "A"},
+{ text: "豆皮加糊米酒", type: "B"},
+{ text: "粮道街网红店排队打卡", type: "C"},
+{ text: "哪家不排队吃哪家", type: "D"}]},
+{ city: "同事聚餐", q: "同事聚餐让你选餐厅，你会？", options: [
+{ text: "选一家你吃过三次以上的", type: "A"},
+{ text: "先问大家忌口和预算", type: "B"},
+{ text: "选新开的环境好的", type: "C"},
+{ text: "选离公司最近的", type: "D"}]},
+{ city: "惊艳时刻", q: "吃到一道惊艳的菜，你的第一反应是？", options: [
+{ text: "问服务员这菜怎么做的", type: "A"},
+{ text: "记下店名，下次带朋友来", type: "B"},
+{ text: "拍照发小红书", type: "C"},
+{ text: "再点一份", type: "D"}]},
+{ city: "最后一题", q: "你觉得自己吃饭最大的本事是？", options: [
+{ text: "总能找到隐藏好店", type: "A"},
+{ text: "点菜从不翻车", type: "B"},
+{ text: "选的店都好看又好吃", type: "C"},
+{ text: "吃什么都香，不挑食", type: "D"}]}
+];
+
+/* 主类型+副类型 = 12 种结果，文案按定稿文件 */
+var RESULTS = {
+"AB": { title: "美食侦探", tagline: "找店点菜双修", comment: "巷子里的店你找得到，菜单上的雷你避得开，朋友跟你吃饭等于开了导航。", scene: "带外地朋友吃本地菜"},
+"AC": { title: "宝藏猎人", tagline: "破店也能吃出高级感", comment: "苍蝇馆子你能吃出氛围，网红店你也分得清真假。", scene: "探店打卡，朋友圈素材库"},
+"AD": { title: "街头食神", tagline: "随便钻巷子都有惊喜", comment: "你的吃商在腿上和运气里，走到哪吃到哪，还总吃对。", scene: "旅行觅食，不做攻略型"},
+"BA": { title: "活地图活菜单", tagline: "城市美食数据库本人", comment: "哪家店什么菜好吃你门儿清，聚餐选店点菜一条龙。", scene: "公司聚餐、家庭聚会总指挥"},
+"BC": { title: "宴请专家", tagline: "商务局交给他", comment: "点菜有分寸，选店有面子，请客吃饭从不掉链子。", scene: "请领导、请客户、见家长"},
+"BD": { title: "稳中带浪", tagline: "点菜偶尔有神来之笔", comment: "平时稳妥，偶尔点个怪菜，全桌惊艳。", scene: "朋友小聚，气氛担当"},
+"CA": { title: "氛围猎手", tagline: "小店也能拍大片", comment: "你选的店不一定最贵，但一定最好看还好吃。", scene: "约会、生日、姐妹局"},
+"CB": { title: "生活美学家", tagline: "好看好吃全要", comment: "环境摆盘味道三项全能，吃饭对你来说是生活美学。", scene: "精致聚餐、纪念日"},
+"CD": { title: "快乐源泉", tagline: "跟他吃饭心情好", comment: "店选得好看，人也随和，饭桌气氛靠你。", scene: "团建、朋友局开心果"},
+"DA": { title: "天选干饭人", tagline: "走到哪吃到哪", comment: "不挑食不纠结，还总能撞上好店，天选之子。", scene: "说走就走的旅行"},
+"DB": { title: "隐藏大佬", tagline: "看着随缘其实懂行", comment: "平时吃什么都行，关键时刻点菜一针见血。", scene: "低调请客，深藏不露"},
+"DC": { title: "治愈系食客", tagline: "吃饭图个开心", comment: "心态好胃口好，跟你吃饭没压力，只有快乐。", scene: "日常干饭，治愈系饭搭子"}
+};
+
+var current = 0;
+var answers = new Array(QUESTIONS.length).fill(null);
+var finalResult = null;
+var advancing = false;
+
+var $ = function (id) { return document.getElementById(id);};
+
+function showScreen(name) {
+["intro", "quiz", "result"].forEach(function (n) {
+$("screen-" + n).classList.toggle("hidden", n!== name);
+});
+window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+var item = QUESTIONS[current];
+$("q-city").textContent = item.city;
+$("q-text").textContent = item.q;
+$("progress-num").textContent = (current + 1) + " / " + QUESTIONS.length;
+$("progress-fill").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+$("btn-back").disabled = current === 0;
+
+var box = $("options");
+box.innerHTML = "";
+var letters = ["A", "B", "C", "D"];
+item.options.forEach(function (opt, i) {
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "option" + (answers[current] === i? " selected": "");
+btn.innerHTML = '<span class="letter">' + letters[i] + '</span><span></span>';
+btn.querySelector("span:last-child").textContent = opt.text;
+btn.addEventListener("click", function () { choose(i, btn);});
+box.appendChild(btn);
+});
+}
+
+function choose(i, btn) {
+if (advancing) return;
+answers[current] = i;
+var siblings = $("options").children;
+for (var k = 0; k < siblings.length; k++) siblings[k].classList.remove("selected");
+btn.classList.add("selected");
+advancing = true;
+setTimeout(function () {
+advancing = false;
+if (current < QUESTIONS.length - 1) {
+current++;
+renderQuestion();
+} else {
+showResult();
+}
+}, 260);
+}
+
+function computeResult() {
+var votes = { A: 0, B: 0, C: 0, D: 0};
+answers.forEach(function (a, i) {
+if (a!== null) votes[QUESTIONS[i].options[a].type]++;
+});
+var order = ["A", "B", "C", "D"].sort(function (x, y) {
+if (votes[y]!== votes[x]) return votes[y] - votes[x];
+return "ABCD".indexOf(x) - "ABCD".indexOf(y); /* 平票 A>B>C>D */
+});
+var main = order[0], sub = order[1];
+var score = Math.min(99, 60 + votes[main] * 2 + votes[sub]);
+return { votes: votes, main: main, sub: sub, score: score, data: RESULTS[main + sub]};
+}
+
+function showResult() {
+finalResult = computeResult();
+var r = finalResult;
+$("r-title").textContent = r.data.title;
+$("r-tagline").textContent = r.data.tagline;
+$("r-score").textContent = r.score;
+$("r-combo").innerHTML =
+'<span class="combo-chip main"><span class="role">主类型</span>' + TYPES[r.main].name + "</span>" +
+'<span class="combo-chip"><span class="role">副类型</span>' + TYPES[r.sub].name + "</span>";
+$("r-comment").textContent = r.data.comment;
+$("r-scene").innerHTML = "<b>适合场合：</b>" + r.data.scene;
+
+var dist = $("r-dist");
+dist.innerHTML = "";
+["A", "B", "C", "D"].forEach(function (t) {
+var row = document.createElement("div");
+row.className = "dist-row";
+row.innerHTML =
+'<span class="dist-name">' + TYPES[t].name + "</span>" +
+'<span class="dist-track"><span class="dist-fill" style="display:block;background:' + TYPES[t].color + '"></span></span>' +
+'<span class="dist-count">' + r.votes[t] + " 票</span>";
+dist.appendChild(row);
+var fill = row.querySelector(".dist-fill");
+requestAnimationFrame(function () {
+requestAnimationFrame(function () {
+fill.style.width = (r.votes[t] / QUESTIONS.length * 100) + "%";
+});
+});
+});
+
+showScreen("result");
+}
+
+function resultText() {
+var r = finalResult;
+return "我是「" + r.data.title + "」，吃商指数 " + r.score + " 分（满分 99）！\n" +
+"主类型：" + TYPES[r.main].name + " · 副类型：" + TYPES[r.sub].name + "\n" +
+r.data.tagline + "。" + r.data.comment + "\n" +
+"适合场合：" + r.data.scene + "\n你也来测测，看看谁的吃商高。";
+}
+
+var toastTimer = null;
+function toast(msg) {
+var el = $("toast");
+el.textContent = msg;
+el.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { el.classList.remove("show");}, 2400);
+}
+
+$("btn-start").addEventListener("click", function () {
+current = 0;
+answers = new Array(QUESTIONS.length).fill(null);
+renderQuestion();
+showScreen("quiz");
+});
+
+$("btn-back").addEventListener("click", function () {
+if (current > 0 &&!advancing) { current--; renderQuestion();}
+});
+
+$("btn-retry").addEventListener("click", function () {
+current = 0;
+answers = new Array(QUESTIONS.length).fill(null);
+finalResult = null;
+showScreen("intro");
+});
+
+$("btn-copy").addEventListener("click", function () {
+var text = resultText();
+function done() { toast("结果文案已复制，去微信粘贴吧");}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed";
+ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();}
+catch (e) { toast("复制没成功，长按结果图保存也可以");}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, fallback);
+} else {
+fallback();
+}
+});
+
+/* ---------- 生成结果图（canvas 手绘海报） ---------- */
+function wrapText(ctx, text, maxWidth) {
+var lines = [], line = "";
+for (var i = 0; i < text.length; i++) {
+var test = line + text[i];
+if (ctx.measureText(test).width > maxWidth && line) {
+lines.push(line);
+line = text[i];
+} else {
+line = test;
+}
+}
+if (line) lines.push(line);
+return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+
+function drawPoster() {
+var r = finalResult;
+var W = 1080, H = 1440;
+var canvas = document.createElement("canvas");
+canvas.width = W; canvas.height = H;
+var ctx = canvas.getContext("2d");
+var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif';
+
+/* 红底 + 波点 */
+ctx.fillStyle = "#e23a2e";
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = "rgba(255,255,255,.20)";
+for (var dx = 30; dx < W; dx += 56) {
+for (var dy = 30; dy < H; dy += 56) {
+ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill();
+}
+}
+
+/* 内卡 */
+ctx.fillStyle = "#fffdf7";
+roundRect(ctx, 56, 56, W - 112, H - 112, 44); ctx.fill();
+ctx.strokeStyle = "#d9c3a5"; ctx.lineWidth = 4; ctx.setLineDash([14, 12]);
+roundRect(ctx, 84, 84, W - 168, H - 168, 34); ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.textAlign = "center";
+var cx = W / 2;
+
+ctx.fillStyle = "#c22a1f";
+ctx.font = "700 34px " + FONT;
+ctx.fillText("吃 商 测 试 结 果", cx, 168);
+
+ctx.fillStyle = "#2b2118";
+ctx.font = "900 112px " + FONT;
+ctx.fillText(r.data.title, cx, 308);
+
+ctx.fillStyle = "#12836f";
+ctx.font = "700 44px " + FONT;
+ctx.fillText(r.data.tagline, cx, 378);
+
+/* 指数 */
+ctx.fillStyle = "#e23a2e";
+ctx.font = "900 196px " + FONT;
+var scoreText = String(r.score);
+var scoreW = ctx.measureText(scoreText).width;
+ctx.textAlign = "left";
+ctx.fillText(scoreText, cx - scoreW / 2 - 90, 600);
+ctx.fillStyle = "#2b2118";
+ctx.font = "800 44px " + FONT;
+ctx.fillText("吃商指数", cx + scoreW / 2 - 60, 528);
+ctx.fillStyle = "#6f5f4f";
+ctx.font = "600 36px " + FONT;
+ctx.fillText("满分 99", cx + scoreW / 2 - 60, 586);
+ctx.textAlign = "center";
+
+/* 主副类型 chips */
+var chipTexts = ["主类型 · " + TYPES[r.main].name, "副类型 · " + TYPES[r.sub].name];
+ctx.font = "800 38px " + FONT;
+var chipWs = chipTexts.map(function (t) { return ctx.measureText(t).width + 64;});
+var totalChipW = chipWs[0] + chipWs[1] + 28;
+var chipX = cx - totalChipW / 2;
+chipTexts.forEach(function (t, i) {
+ctx.fillStyle = i === 0? "#f5b921": "#ffffff";
+roundRect(ctx, chipX, 648, chipWs[i], 76, 38); ctx.fill();
+ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 4;
+roundRect(ctx, chipX, 648, chipWs[i], 76, 38); ctx.stroke();
+ctx.fillStyle = "#2b2118";
+ctx.fillText(t, chipX + chipWs[i] / 2, 700);
+chipX += chipWs[i] + 28;
+});
+
+/* 点评 */
+ctx.fillStyle = "#3d2f22";
+ctx.font = "400 40px " + FONT;
+ctx.textAlign = "left";
+var lines = wrapText(ctx, r.data.comment, W - 280);
+var y = 812;
+lines.forEach(function (line) { ctx.fillText(line, 140, y); y += 60;});
+
+/* 适合场合 */
+y -= 2;
+ctx.fillStyle = "#fdeee9";
+roundRect(ctx, 130, y - 46, W - 260, 88, 24); ctx.fill();
+ctx.fillStyle = "#2b2118";
+ctx.font = "400 38px " + FONT;
+var sceneText = "适合场合：" + r.data.scene;
+var sceneLines = wrapText(ctx, sceneText, W - 340);
+if (sceneLines.length > 1) {
+ctx.fillStyle = "#fdeee9";
+roundRect(ctx, 130, y - 46, W - 260, 88 + (sceneLines.length - 1) * 56, 24); ctx.fill();
+ctx.fillStyle = "#2b2118";
+}
+sceneLines.forEach(function (line, i) { ctx.fillText(line, 170, y + 12 + i * 56);});
+y += 88 + (sceneLines.length - 1) * 56;
+
+/* 成分条 */
+y += 56;
+ctx.fillStyle = "#6f5f4f";
+ctx.font = "700 32px " + FONT;
+ctx.fillText("你的吃商成分", 140, y);
+y += 16;
+["A", "B", "C", "D"].forEach(function (t) {
+y += 54;
+ctx.fillStyle = "#2b2118";
+ctx.font = "700 34px " + FONT;
+ctx.fillText(TYPES[t].name, 140, y);
+ctx.fillStyle = "#f0e2cf";
+roundRect(ctx, 330, y - 27, 430, 27, 14); ctx.fill();
+if (r.votes[t] > 0) {
+ctx.fillStyle = TYPES[t].color;
+roundRect(ctx, 330, y - 27, Math.max(27, 430 * r.votes[t] / QUESTIONS.length), 27, 14); ctx.fill();
+}
+ctx.fillStyle = "#6f5f4f";
+ctx.font = "600 34px " + FONT;
+ctx.fillText(r.votes[t] + " 票", 792, y);
+});
+
+ctx.textAlign = "center";
+ctx.fillStyle = "#a08a6f";
+ctx.font = "400 32px " + FONT;
+ctx.fillText("— 吃商测试 · 你也来测测 —", cx, H - 92);
+
+return canvas.toDataURL("image/png");
+}
+
+$("btn-save").addEventListener("click", function () {
+try {
+$("save-img").src = drawPoster();
+$("save-modal").classList.remove("hidden");
+} catch (e) {
+toast("生成图片没成功，可以直接截图保存");
+}
+});
+$("btn-close-modal").addEventListener("click", function () {
+$("save-modal").classList.add("hidden");
+});
+$("save-modal").addEventListener("click", function (e) {
+if (e.target === this) this.classList.add("hidden");
+});
+</script>
+</body>
+</html>
