@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<link rel="icon" href="data:,"/><title>星座×MBTI情感测试</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:linear-gradient(160deg,#3b1854 0%,#7b2d8b 45%,#c94f7c 100%);color:#33183d;min-height:100dvh}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 44px}.hidden{display:none!important}
+.badge{display:inline-block;background:#ffd9e8;color:#8a2560;font-weight:800;letter-spacing:.12em;padding:6px 14px;border-radius:999px}
+h1{font-size:clamp(44px,13vw,68px);line-height:1.12;margin:18px 0 6px;font-weight:900;color:#fff}
+h1 .hl{color:#ffc2d9}
+.subtitle{font-size:17px;line-height:1.65;color:#ffe9f2}.subtitle b{color:#ffd9e8}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin:16px 0}
+.zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.zbtn{border:2px solid #f0c9dd;background:#fff7fa;border-radius:14px;padding:12px 4px;font-family:inherit;font-size:16px;font-weight:700;color:#6d2150;cursor:pointer}
+.zbtn small{display:block;font-size:11px;color:#b07a98;font-weight:400;margin-top:2px}
+.zbtn.sel{background:#c94f7c;color:#fff;border-color:#c94f7c}.zbtn.sel small{color:#ffd9e8}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(90deg,#e56399,#9b4dca);color:#fff;font-family:inherit;font-size:19px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45}.btn.secondary{background:#fff;color:#8a2560;border:2px solid #f0c9dd;box-shadow:none;margin-top:10px}
+.meta{text-align:center;color:#ffe9f2;font-size:14px;margin:14px 0}
+.top{display:flex;align-items:center;gap:12px}
+.back{min-width:44px;min-height:44px;border:0;border-radius:12px;background:#fff;font-size:18px;cursor:pointer}
+.bar{flex:1;height:12px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffc2d9;border-radius:99px;transition:width .3s}
+.qnum{color:#ffe9f2;font-weight:700}
+.qtext{font-size:22px;font-weight:800;line-height:1.5;margin:6px 0 16px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #f0c9dd;background:#fff7fa;border-radius:14px;padding:15px 16px;margin:10px 0;font-family:inherit;font-size:16px;line-height:1.55;color:#4a2040;cursor:pointer}
+.opt:active{background:#ffd9e8}.opt.sel{background:#c94f7c;color:#fff;border-color:#c94f7c}
+.hint{color:#b07a98;font-size:13px;margin:0 0 4px}
+.combo{font-size:15px;color:#b07a98;font-weight:700;letter-spacing:.08em}
+.rtitle{font-size:34px;font-weight:900;line-height:1.25;margin:6px 0;color:#7b2d8b}
+.nickname{font-size:19px;font-weight:800;color:#c94f7c;margin:4px 0 10px}
+.sec{margin:18px 0}.sec h3{margin:0 0 6px;font-size:16px;color:#8a2560}
+.sec p{margin:0;font-size:16px;line-height:1.75;color:#4a2040}
+.dimrow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700;color:#8a2560}
+.dimbar{flex:1;height:10px;background:#f6e3ee;border-radius:99px;overflow:hidden;display:flex}
+.dimbar i{display:block;height:100%;background:linear-gradient(90deg,#e56399,#9b4dca)}
+.moments{background:#fff7fa;border:1.5px dashed #e8a8c8;border-radius:14px;padding:14px;font-size:15px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#33183d;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+.toast.show{opacity:1}
+</style></head><body><div class="wrap">
+<section id="home">
+<span class="badge">✦ 情感测试 ✦</span>
+<h1>星座 × <span class="hl">MBTI</span><br>情感测试</h1>
+<p class="subtitle">处女座的 INTJ 和双鱼座的 ENFP，恋爱起来完全是两个物种。<b>选你的星座，答 25 道场景题</b>，看看你的专属组合、情感系（月光系？重力系？）和最配的那个人。</p>
+<div class="card"><b>先选你的星座</b><div class="zgrid" id="zgrid"></div></div>
+<button class="btn" id="startBtn" disabled>选好星座，开始测试</button>
+<p class="meta">25 题 · 约 4 分钟 · 凭第一感觉选</p>
+</section>
+<section id="quiz" class="hidden">
+<div class="top"><button class="back" id="backBtn">←</button><div class="bar"><i id="barFill"></i></div><span class="qnum" id="qnum"></span></div>
+<div class="card"><p class="qtext" id="qtext"></p><p class="hint">可多选，选 1–3 个最像你的</p><div id="opts"></div><button class="btn" id="nextBtn" disabled style="margin-top:14px">下一题</button></div>
+</section>
+<section id="result" class="hidden">
+<div class="card" id="resultCard"></div>
+<button class="btn" id="posterBtn">保存结果海报</button>
+<button class="btn secondary" id="copyBtn">复制结果文案</button>
+<button class="btn secondary" id="againBtn">再测一次</button>
+</section>
+</div><div class="toast" id="toast"></div>
+<script>
+const Q=[
+["EI","对象说周末朋友聚会，想带你一起去，你的第一反应是？",[["人多热闹，正好认识新朋友","E"],["先答应，到了现场自然就嗨了","E"],["我来组局，顺便把我朋友也叫上","E"],["可以去，但提前说好早点溜","I"],["更想两个人窝着看电影吃外卖","I"],["去是去，我大概率在角落玩手机","I"]]],
+["TF","吵架吵到一半，对方突然哭了，你会？",[["先问清楚到底哪句说错了","T"],["把问题一条条捋清，别带情绪谈","T"],["想想这事怎么解决才不重演","T"],["先抱抱，哭完再说别的","F"],["跟着鼻子一酸，气先消一半","F"],["赶紧哄，道理以后再讲","F"]]],
+["SN","暧昧期深夜聊天，你最容易聊嗨的话题是？",[["最近吃到的好吃的、去过的好店","S"],["身边人的八卦细节，越具体越来劲","S"],["日常小事，他今天干了啥都想知道","S"],["以后想过什么样的生活","N"],["假如能穿越/中大奖会怎么安排","N"],["聊三观、聊宇宙、聊人为什么活着","N"]]],
+["JP","第一次正式约会，你的状态更像？",[["提前查好路线餐厅，时间卡得刚刚好","J"],["有备选方案，A计划不行切B计划","J"],["出门前把要带的东西检查一遍","J"],["大概有个方向，边走边决定","P"],["看到有意思的店就拐进去","P"],["迟到几分钟也无所谓，氛围对就行","P"]]],
+["EI","忙了一周累瘫了，你靠什么回血？",[["约朋友出来吃顿好的聊聊","E"],["去热闹的地方逛逛，沾点人气","E"],["给朋友打电话，一聊就精神了","E"],["关机宅家，谁也别找我","I"],["一个人散步听歌，慢慢放空","I"],["窝在沙发刷剧，独处才是充电","I"]]],
+["TF","看到对象和异性同事聊得挺开心，你心里？",[["先看聊天内容合不合理再判断","T"],["觉得工作社交正常，不必多想","T"],["会想这事的边界在哪，找机会谈清","T"],["心里酸酸的，需要他哄一句","F"],["表面没事，晚上越想越委屈","F"],["直接撒娇：你只能对我这么笑","F"]]],
+["SN","给对象挑礼物，你的思路是？",[["观察他缺什么，送天天能用上的","S"],["挑口碑好、品质稳的，不踩雷","S"],["记得他提过想要的，直接买那个","S"],["要有寓意，最好藏个小暗号","N"],["脑洞大开，送个他想不到的惊喜","N"],["亲手做，哪怕粗糙也是独一份","N"]]],
+["JP","异地恋难得见面，这几天怎么安排？",[["提前把行程排满，不浪费一分钟","J"],["机票酒店早早订好，心里踏实","J"],["列个清单，想吃想去的都打卡","J"],["见了面再说，躺着聊天也开心","P"],["随性逛，走到哪算哪","P"],["计划赶不上变化，享受当下就行","P"]]],
+["EI","喜欢一个人，你更可能怎么表白？",[["当面直说，憋着太难受","E"],["约出来，氛围到了就开口","E"],["让朋友帮忙起哄助攻","E"],["写一封长信/小作文发过去","I"],["先试探很久，确认有戏才说","I"],["用行动暗示，等对方先开口","I"]]],
+["TF","闺蜜/兄弟刚分手，半夜打电话给你，你会？",[["帮他分析这段感情值不值得回头","T"],["列利弊，劝他想清楚再决定","T"],["给出具体建议：删不删、见不见","T"],["陪他哭陪他骂，先站他这边","F"],["不讲道理，就陪着，酒管够","F"],["心疼得不行，恨不得替他难受","F"]]],
+["SN","聊到两个人的未来，你脑子里先出现的是？",[["住哪个城市、房租多少、怎么存钱","S"],["工作稳定、生活踏实的具体画面","S"],["先把眼下日子过好，未来一步步来","S"],["一起去看世界、尝试没试过的活法","N"],["想象十年后的我们是什么样","N"],["有很多可能性，不想被一种人生框住","N"]]],
+["JP","同居/常去对方家，家里有点乱，你会？",[["顺手收拾分类，看着舒服","J"],["定个规矩：东西用完放回原处","J"],["乱一点就难受，必须马上整理","J"],["乱中有序，我找得到就行","P"],["堆到周末一口气收拾","P"],["只要不影响生活，随它去","P"]]],
+["EI","恋爱后，你希望两个人的社交圈？",[["朋友圈合并，大家一起玩才热闹","E"],["带他见我所有朋友，也认识他的","E"],["情侣局、聚会局，越多越开心","E"],["保留各自的朋友和独处时间","I"],["小圈子深交就好，不用谁都认识","I"],["两个人世界为主，偶尔见朋友","I"]]],
+["TF","对象忘了你们的纪念日，你更在意的是？",[["他后续怎么补救，行动说明一切","T"],["冷静谈谈：这日子对我为什么重要","T"],["看他是真忙还是根本没上心","T"],["先难过委屈，需要被哄被道歉","F"],["态度比礼物重要，敷衍最伤人","F"],["会想：他是不是没那么爱我了","F"]]],
+["SN","约会选餐厅，你通常怎么选？",[["看评分和招牌菜，好吃不踩雷","S"],["去过觉得好的，带他再去一次","S"],["性价比优先，环境干净就行","S"],["没去过的小店，探险才有意思","N"],["氛围和故事感拉满，拍照好看","N"],["藏在巷子里的小众店，越特别越好","N"]]],
+["JP","对象消息回得慢，你的习惯是？",[["看到就回，不喜欢攒着未读","J"],["希望对方也及时回，心里踏实","J"],["重要事提前说清，别让我等","J"],["我也经常攒一起回，理解他","P"],["忙起来顾不上，闲了慢慢聊","P"],["回得慢没事，聊得来就行","P"]]],
+["EI","你的生日，你最想怎么过？",[["大派对，一群朋友热热闹闹","E"],["组局吃饭唱歌，越嗨越好","E"],["朋友圈晒满祝福，仪式感拉满","E"],["和最亲近的几个人吃顿饭","I"],["两个人旅行，安安静静过","I"],["最好没人记得，我自己待着","I"]]],
+["TF","你需要安全感的时候，最希望对方？",[["把行程和想法说清楚，不让我猜","T"],["说到做到，承诺都兑现","T"],["遇到问题一起商量解决办法","T"],["多抱抱多说想我，情绪被接住","F"],["主动报备，让我感觉被放在心上","F"],["在我低落时第一时间出现","F"]]],
+["SN","对象说「我好累」，你的第一反应是？",[["问哪不舒服，要不要吃药休息","S"],["倒杯热水，帮他揉揉肩","S"],["让他早点睡，明天的事明天说","S"],["猜他是不是心情不好、有心事","N"],["想他最近是不是压力太大了","N"],["陪他聊聊，把心里堵的说出来","N"]]],
+["JP","一起旅行，你是哪种队友？",[["攻略做满，景点美食排好序","J"],["提前订票订房，不打无准备之仗","J"],["每天有个大概计划，心里有底","J"],["睡到自然醒，醒了再决定去哪","P"],["迷路也当风景，说不定有惊喜","P"],["行程表是什么，能吃吗","P"]]],
+["EI","暧昧期你想确认对方心意，你会？",[["直接约出来，见面看眼神就懂了","E"],["找机会制造单独相处，主动靠近","E"],["半开玩笑试探：你是不是喜欢我","E"],["默默观察他对别人是不是也这样","I"],["在聊天里埋小钩子，看他接不接","I"],["等他先主动，我装作云淡风轻","I"]]],
+["TF","见家长前夜，你最操心的是？",[["礼物合不合适、流程别出错","T"],["提前了解长辈喜好，避免踩雷","T"],["把工作收入情况想好怎么说","T"],["怕对方紧张，一直安慰他","F"],["希望长辈喜欢我，心里小鹿乱撞","F"],["氛围要温馨，别让任何人尴尬","F"]]],
+["SN","你觉得一段关系「对了」的信号是？",[["相处舒服，日常小事都合拍","S"],["他记得我的习惯，行动上靠谱","S"],["在一起不用装，做自己就行","S"],["总有聊不完的话，灵魂有共鸣","N"],["对未来有共同想象，越想越期待","N"],["他能激发我变成更好的人","N"]]],
+["JP","聊到买房/定居这种大事，你的风格是？",[["算预算、看地段，一步步推进","J"],["先定时间表，再分工落实","J"],["越早规划越安心，不喜欢悬着","J"],["先享受生活，时机到了自然定","P"],["看看再说，说不定想法会变","P"],["跟着感觉走，缘分到了就有家","P"]]],
+["EI","恋爱里你需要多少「自己的时间」？",[["很少，我喜欢黏在一起热热闹闹","E"],["一起玩比独处开心多了","E"],["有空就想见面，见不到就视频","E"],["每天得留点时间给自己回血","I"],["再爱也要有各自的空间","I"],["独处不够，我会变得烦躁","I"]]]
+];
+const Z=[
+["白羊座","3.21-4.19","火","热烈直球","爱就大声说，不爱也藏不住。你的感情像火，点着了全场都看得见，暧昧拉扯对你来说太磨人，喜欢就冲。","对方磨磨唧唧不表态","被冷处理、被吊着胃口"],
+["金牛座","4.20-5.20","土","慢热长情","你爱得慢但爱得久，一旦认定就是细水长流。好吃的、舒服的日常、实实在在的陪伴，比甜言蜜语更让你心动。","对方花钱大手大脚还不跟你商量","被催着表态、生活节奏被打乱"],
+["双子座","5.21-6.21","风","灵动好奇","跟你恋爱像开盲盒，每天都有新话题。你需要精神上的电波对频，聊不来的人，再帅再美也留不住你。","对方聊天只回嗯哦好","被管束、日子一眼望到头"],
+["巨蟹座","6.22-7.22","水","温柔顾家","你把爱藏在细节里：记得他不吃香菜、降温提醒加衣。你要的不是轰轰烈烈，是有人把你当家一样珍惜。","对方忘了你随口提过的小事","被忽视感受、付出没回应"],
+["狮子座","7.23-8.22","火","耀眼专一","你爱得坦荡又护短，自己的人只能自己欺负。你需要被崇拜也被偏爱，面子和真心你都要，而且都值得。","对方在朋友面前不给你面子","被比较、被当众拆台"],
+["处女座","8.23-9.22","土","细致克制","你嘴上挑剔，心里全是操心。爱对你来说是把对方的生活打理好，细节做到位，比说一百句想你都管用。","对方生活一团乱还理直气壮","计划被随意打乱、做事没交代"],
+["天秤座","9.23-10.23","风","优雅体贴","你天生会爱人，氛围感、仪式感、分寸感都拿捏得好。你怕冲突也怕难看，但真心喜欢时温柔得不像话。","对方说话太冲、场面太难看","被逼着站队、关系失衡"],
+["天蝎座","10.24-11.22","水","深情专一","你爱得深也爱得狠，要么不开始，开始就是全部。你的占有欲背后是怕失去，信任一旦建立，比谁都忠诚。","对方有事瞒着你、手机藏着掖着","被欺骗、被背叛、暧昧不清"],
+["射手座","11.23-12.21","火","自由坦荡","跟你恋爱像一起闯江湖，快乐和远方都要。你不是不专一，你是需要呼吸感，越被拴着越想跑。","对方查岗定位一条龙","被束缚、被要求放弃热爱"],
+["摩羯座","12.22-1.19","土","沉稳可靠","你不擅长说情话，但会默默把未来规划里加上对方。你的爱是责任感：说过的话算数，答应的事做到。","对方只画饼不行动","被当备胎、感情没有结果导向"],
+["水瓶座","1.20-2.18","风","独立有趣","你的爱像朋友又像知己，需要灵魂共鸣也需要个人空间。懂你奇奇怪怪的人，才配得上你可可爱爱。","对方黏人到没有自我","被要求变成「正常人」"],
+["双鱼座","2.19-3.20","水","浪漫柔软","你是天生的浪漫主义者，一句晚安能开心一晚上。你爱得投入也敏感，需要被温柔以待、被坚定选择。","对方忽冷忽热让你猜","被冷暴力、浪漫被嘲笑幼稚"]];
+const M={
+INTJ:["建筑师","冷静规划者","爱得克制但极其认真，认定一个人会默默把他写进人生规划。表面云淡风轻，心里早就想好了十年。","吵架不爱吼，喜欢冷静复盘，但冷起来能把人冻住。","说清逻辑、给足空间、别无理取闹","被情绪绑架、被迫无效社交"],
+INTP:["逻辑学家","好奇探索者","恋爱像解一道有趣的题，你越有意思他越上头。不擅长腻歪，但会把最真实的想法只说给你听。","吵架先讲道理，容易把对方讲哭了还不知道。","聊得来、尊重他的独处和脑洞","被催婚催进度、被要求时刻报备"],
+ENTJ:["指挥官","强势领航者","爱得果断有担当，喜欢就推进，关系也要有目标。跟他在一起像被带着往前走，安全感拉满。","吵架气势强，容易变成单方面总结陈词。","有主见、跟得上他的节奏","拖泥带水、感情没有方向"],
+ENTP:["辩论家","灵感点火者","跟他恋爱永远不无聊，斗嘴是调情，新鲜感是氧气。嘴上不饶人，心里其实很护短。","吵架像辩论赛，赢了道理可能输了人。","接得住梗、经得起逗","日子无聊重复、被管得太死"],
+INFJ:["提倡者","温柔洞察者","他能看穿你的情绪，还愿意陪你慢慢好起来。爱得深沉克制，一旦失望攒够了，转身也决绝。","吵架先内耗，表面平静心里翻江倒海。","被理解、被坚定选择","被误解、付出被当理所当然"],
+INFP:["调停者","浪漫理想家","爱是他的信仰，温柔又敏感，会为你写小作文也会为你偷偷哭。需要被珍惜他的柔软。","吵架先委屈，哄一哄比讲道理管用一百倍。","温柔回应、尊重他的小世界","被嘲笑矫情、浪漫被泼冷水"],
+ENFJ:["主人公","温暖引领者","天生的照顾者，你的情绪他全接得住。爱得热烈有感染力，跟他在一起会被宠成小孩。","吵架也想着对方感受，容易委屈自己。","被回应、被需要、双向奔赴","热脸贴冷屁股、付出没回音"],
+ENFP:["竞选者","快乐小太阳","爱得像烟花，热烈又真诚，快乐会传染。需要新鲜感和回应，冷淡是他最大的天敌。","吵架情绪来得快去得也快，哄好就翻篇。","陪他疯、及时回应他的分享欲","被冷落、分享欲掉地上"],
+ISTJ:["物流师","靠谱守诺者","爱得踏实，答应的事从不落空。不浪漫但可靠，日子越过越安心是他的情话。","吵架就事论事，不翻旧账也不说狠话。","守时守信、生活有秩序","出尔反尔、计划总被打乱"],
+ISFJ:["守卫者","温柔守护者","默默记住你所有喜好，把照顾你当日常。爱得细水长流，最怕自己的好被当空气。","吵架先退让，委屈攒多了才爆发。","被感谢、被同样体贴对待","被忽视付出、被当老好人"],
+ESTJ:["总经理","务实担当者","爱得明明白白，责任感强，关系也要经营出结果。跟他在一起生活会被安排得井井有条。","吵架讲规矩，容易显得不近人情。","靠谱、有交代、一起把日子过好","做事没谱、感情稀里糊涂"],
+ESFJ:["执政官","热心体贴者","爱得热闹又周到，记得所有纪念日。需要被肯定被需要，你的开心是他的成就感。","吵架怕伤感情，先哄人再解决问题。","被肯定、仪式感有回应","热心被泼冷水、被说多管闲事"],
+ISTP:["鉴赏家","酷盖行动派","话不多但动手能力强，爱都藏在行动里。需要空间和自由，黏太紧他会想逃。","吵架懒得吵，沉默或直接走开冷静。","给空间、少唠叨、多信任","被管束、被逼着表态"],
+ISFP:["探险家","温柔艺术家","爱得安静细腻，用陪伴和细节表达。讨厌冲突，喜欢舒服自在的关系。","吵架先躲开，情绪消化完才愿意谈。","温柔不施压、尊重他的节奏","被逼迫、被拿来比较"],
+ESTP:["企业家","魅力行动派","爱得刺激直接，带你吃喝玩乐样样在行。讨厌无聊和束缚，快乐是他的恋爱底线。","吵架来得快去得快，不记仇。","陪他玩、别太黏、保持吸引力","日子太平淡、被查岗管束"],
+ESFP:["表演者","快乐氛围组","跟他恋爱像天天过节，笑点密集。需要关注和回应，你的目光就是他的舞台。","吵架情绪外放，哭完笑完就没事了。","捧场、陪伴、及时给反应","被冷落、快乐没人分享"]};
+
+const XI={
+"月光系":["🌙","温柔疏离，给足空间","爱得克制留白，不黏人不查岗，靠近你像晒月亮：舒服、不刺眼。你用距离感保护感情，也需要对方懂你的安静不是冷淡。","轨道系","重力系"],
+"重力系":["🪐","强吸引，黏人占有","一旦爱上就像有引力，忍不住靠近、想知道对方的一切。你的爱浓度很高，被你爱上的人很难不被吸住。","太阳系","月光系"],
+"太阳系":["☀️","热烈明亮，主动照亮","爱得坦荡张扬，喜欢就说、想念就找，情绪全写在脸上。跟你恋爱像晒太阳，暖和又充满能量。","潮汐系","黑洞系"],
+"星云系":["✨","浪漫梦幻，灵魂共鸣","你的爱自带想象力，聊三观、聊未来、聊宇宙，精神对频比什么都重要。平淡日常会让你慢慢熄火。","彗星系","轨道系"],
+"潮汐系":["🌊","敏感细腻，情绪涨落","你的情绪像潮汐，有涨有落，对方一句话能让你开心一整天，也能让你失眠一整夜。你需要被及时回应、被温柔接住。","太阳系","彗星系"],
+"黑洞系":["🕳️","深邃神秘，专一极端","外人看不透你，爱上的人才知道你的深。你的感情不轻易开始，一旦开始就是全部，忠诚度和占有欲都拉满。","星云系","太阳系"],
+"轨道系":["🛰️","稳定陪伴，靠谱长情","你像一颗稳定的卫星，默默绕着对方转：记得日子、兑现承诺、把日子过踏实。不轰烈，但从不掉线。","月光系","星云系"],
+"彗星系":["☄️","新鲜刺激，来势汹汹","你的爱来得快、燃得旺，带对方体验没体验过的人生。怕无聊怕束缚，新鲜感是你感情的燃料。","星云系","潮汐系"]};
+function xiOf(type,el){
+ const ei=type[0],tf=type[2];
+ if(tf==="F"){
+  if(ei==="I")return el==="水"?"潮汐系":(el==="火"?"重力系":"月光系");
+  return el==="火"?"太阳系":el==="风"?"星云系":el==="土"?"重力系":"潮汐系";
+ }
+ if(ei==="I")return el==="风"?"星云系":el==="土"?"轨道系":"黑洞系";
+ return el==="火"?"太阳系":el==="土"?"轨道系":"彗星系";
+}
+const PAIR={INTJ:"ENFP",ENFP:"INTJ",INTP:"ENTJ",ENTJ:"INTP",ENTP:"INFJ",INFJ:"ENTP",INFP:"ENFJ",ENFJ:"INFP",ISTJ:"ESFP",ESFP:"ISTJ",ISFJ:"ESTP",ESTP:"ISFJ",ESTJ:"ISFP",ISFP:"ESTJ",ESFJ:"ISTP",ISTP:"ESFJ"};
+const ELEM_MATCH={"火":["双子座","天秤座","水瓶座"],"风":["白羊座","狮子座","射手座"],"土":["巨蟹座","天蝎座","双鱼座"],"水":["金牛座","处女座","摩羯座"]};
+const DATE_STYLE={"火":"热闹有活力的约会：市集、livehouse、一起运动出汗","风":"能聊天长见识的约会：看展、书店、城市漫步聊到深夜","土":"舒服踏实的约会：好吃的餐厅、逛超市做饭、短途自驾","水":"温柔走心的约会：海边散步、看电影、深夜谈心"};
+let zi=-1,cur=0,answers=Q.map(()=>[]);
+const $=id=>document.getElementById(id);
+Z.forEach((z,i)=>{const b=document.createElement("button");b.className="zbtn";b.innerHTML=z[0]+"<small>"+z[1]+"</small>";b.onclick=()=>{zi=i;document.querySelectorAll(".zbtn").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");$("startBtn").disabled=false;$("startBtn").textContent="我是"+z[0]+"，开始测试"};$("zgrid").appendChild(b)});
+$("startBtn").onclick=()=>{$("home").classList.add("hidden");$("quiz").classList.remove("hidden");cur=0;render()};
+function render(){
+ const q=Q[cur];$("qnum").textContent=(cur+1)+" / 25";$("barFill").style.width=((cur)/25*100)+"%";
+ $("qtext").textContent=q[1];const box=$("opts");box.innerHTML="";
+ q[2].forEach((o,i)=>{const b=document.createElement("button");b.className="opt"+(answers[cur].includes(i)?" sel":"");b.textContent=o[0];
+  b.onclick=()=>{const a=answers[cur];const p=a.indexOf(i);
+   if(p>=0)a.splice(p,1);else{if(a.length>=3){toast("最多选 3 个");return}a.push(i)}
+   render();};box.appendChild(b)});
+ $("nextBtn").disabled=answers[cur].length===0;
+ $("nextBtn").textContent=cur===24?"看我的结果 ✦":"下一题";
+ $("backBtn").style.visibility=cur===0?"hidden":"visible";
+}
+$("nextBtn").onclick=()=>{if(cur<24){cur++;render()}else showResult()};
+$("backBtn").onclick=()=>{if(cur>0){cur--;render()}};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
+let resultData=null;
+function showResult(){
+ const score={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+ Q.forEach((q,qi)=>{answers[qi].forEach(oi=>{score[q[2][oi][1]]++})});
+ const type=(score.E>=score.I?"E":"I")+(score.S>=score.N?"S":"N")+(score.T>=score.F?"T":"F")+(score.J>=score.P?"J":"P");
+ const z=Z[zi],m=M[type];
+ const title=z[3]+"的"+m[1];
+ const matchSigns=ELEM_MATCH[z[2]];
+ const matchSign=matchSigns[(zi+type.charCodeAt(0))%3];
+ const pair=PAIR[type];
+ const jealous=z[5]+"；"+type+"的你还会因为"+(type[2]==="F"?"对方情绪没被你接住":"对方不跟你说实话")+"而别扭";
+ const mine=z[6]+"，以及"+m[5];
+ const xi=xiOf(type,z[2]),xid=XI[xi];
+ const xiVer=(type[3]==="J"?"稳定版":"自由版")+" · "+(type[1]==="N"?"想象派":"实感派");
+ const moments="测了星座×MBTI情感测试，我是"+z[0]+" × "+type+"「"+title+"」，情感上是"+xi+"，最配"+matchSign+"的"+pair+"。准不准，你们来评评。";
+ resultData={z,type,m,title,matchSign,pair,jealous,mine,moments,score,xi,xid,xiVer};
+ const dims=[["E","I"],["S","N"],["T","F"],["J","P"]];
+ const dimHtml=dims.map(d=>{const a=score[d[0]],b=score[d[1]],t=a+b||1;return '<div class="dimrow"><span>'+d[0]+" "+a+'</span><div class="dimbar"><i style="width:'+(a/t*100)+'%"></i></div><span>'+b+" "+d[1]+"</span></div>"}).join("");
+ $("resultCard").innerHTML=
+ `<div class="combo">你的专属组合</div><div class="rtitle">${z[0]} × ${type}</div><div class="nickname">「${title}」· ${m[0]} · ${xid[0]} ${xi}</div>${dimHtml}
+ <div class="sec"><h3>${xid[0]} 你的情感系 · ${xi}（${xiVer}）</h3><p><b>${xid[1]}。</b>${xid[2]}</p><p style="margin-top:6px">和<b>${xid[3]}</b>最配：一个懂你的节奏，一个补你的短板。和<b>${xid[4]}</b>最容易互相折磨：一个要的，正好是另一个给不了的。</p></div>
+ <div class="sec"><h3>🌙 星座底色 · ${z[0]}（${z[2]}象）</h3><p>${z[4]}</p></div>
+ <div class="sec"><h3>💗 恋爱模式 · ${type}</h3><p>${m[2]}</p></div>
+ <div class="sec"><h3>⚡ 吵架方式</h3><p>${m[3]}</p></div>
+ <div class="sec"><h3>🍋 吃醋点</h3><p>${jealous}。</p></div>
+ <div class="sec"><h3>🛡 你需要的安全感</h3><p>${m[4]}的时候，你会觉得这段关系稳了。</p></div>
+ <div class="sec"><h3>🎡 适合你的约会</h3><p>${DATE_STYLE[z[2]]}，再加上${type}的你喜欢的节奏，就是满分约会。</p></div>
+ <div class="sec"><h3>💘 最配组合</h3><p><b>${matchSign} × ${pair}</b>。${z[2]}象的你和${matchSign}元素互补，${type}和${pair}是经典互补型：一个补你的短板，一个懂你的拧巴。次选同元素星座的${pair}，默契感也不差。</p></div>
+ <div class="sec"><h3>🚫 情感雷区</h3><p>${mine}。踩中这些，你表面平静，心里已经开始扣分了。</p></div>
+ <div class="sec"><h3>📱 朋友圈文案</h3><div class="moments">${moments}</div></div>`;
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");window.scrollTo(0,0);
+}
+$("againBtn").onclick=()=>{answers=Q.map(()=>[]);cur=0;$("result").classList.add("hidden");$("home").classList.remove("hidden");window.scrollTo(0,0)};
+$("copyBtn").onclick=async()=>{const r=resultData;const txt="星座×MBTI情感测试\n"+r.z[0]+" × "+r.type+"「"+r.title+"」\n情感系："+r.xi+"（"+r.xiVer+"）— "+r.xid[1]+"。"+r.xid[2]+"\n最配"+r.xid[3]+"，最容易和"+r.xid[4]+"互相折磨\n星座底色："+r.z[4]+"\n恋爱模式："+r.m[2]+"\n吵架方式："+r.m[3]+"\n吃醋点："+r.jealous+"\n安全感："+r.m[4]+"\n最配组合："+r.matchSign+" × "+r.pair+"\n情感雷区："+r.mine+"\n"+r.moments;
+ try{await navigator.clipboard.writeText(txt);toast("已复制")}catch(e){toast("复制失败，长按手动复制")}};
+$("posterBtn").onclick=()=>{
+ const r=resultData,c=document.createElement("canvas");c.width=1080;c.height=1440;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,1080,1440);g.addColorStop(0,"#3b1854");g.addColorStop(.5,"#7b2d8b");g.addColorStop(1,"#c94f7c");
+ x.fillStyle=g;x.fillRect(0,0,1080,1440);x.fillStyle="#fff";x.textAlign="center";
+ x.font="700 44px sans-serif";x.fillText("星座 × MBTI 情感测试",540,150);
+ x.font="900 96px sans-serif";x.fillText(r.z[0]+" × "+r.type,540,320);
+ x.fillStyle="#ffc2d9";x.font="800 58px sans-serif";x.fillText("「"+r.title+"」",540,430);
+ x.fillStyle="#fff";x.font="42px sans-serif";
+ const lines=["情感系："+r.xid[0]+" "+r.xi+" — "+r.xid[1],r.m[2],"最配："+r.matchSign+" × "+r.pair,r.moments];
+ let y=580;lines.forEach(t=>{let s="";for(const ch of t){if(x.measureText(s+ch).width>880){x.fillText(s,540,y);y+=62;s=ch}else s+=ch}if(s){x.fillText(s,540,y);y+=92}});
+ x.font="36px sans-serif";x.fillStyle="#ffd9e8";x.fillText("quiznook.github.io/quiz-pages",540,1340);
+ const a=document.createElement("a");a.download="xingzuo-mbti-result.png";a.href=c.toDataURL("image/png");a.click();toast("海报已保存");
+};
+</script></body></html>
