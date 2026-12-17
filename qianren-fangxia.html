@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>前任放下程度测试</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1026,#1b1740 55%,#2a1e52);color:#eef0ff;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:26px 22px}
+h1{font-size:32px;margin:8px 0;line-height:1.25}.sub{color:#b9bde0;line-height:1.7}.moon{font-size:44px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:700;background:linear-gradient(90deg,#7c6cff,#4fc3f7);color:#fff;cursor:pointer;margin-top:14px}
+.btn.ghost{background:rgba(255,255,255,.1);color:#eef0ff;border:1px solid rgba(255,255,255,.25)}
+.bar{height:8px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c6cff,#4fc3f7);transition:width .3s}
+.tag{color:#9fd8ff;font-size:13px}.q{font-size:21px;line-height:1.55;margin:14px 0 18px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.07);color:#eef0ff;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer}
+.opt.sel{background:rgba(124,108,255,.45);border-color:#a99cff}.back{background:none;border:0;color:#b9bde0;cursor:pointer;padding:8px 0}
+.score{font-size:76px;font-weight:800;line-height:1;color:#a99cff}
+.name{font-size:26px;font-weight:800;margin:10px 0}h3{color:#9fd8ff;margin:22px 0 6px}p{line-height:1.8;color:#e6e8ff}.moment{background:rgba(255,255,255,.08);border-radius:14px;padding:14px;line-height:1.7}
+.quote{background:rgba(255,255,255,.06);border-left:3px solid #7c6cff;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7}.hidden{display:none}.hint{font-size:13px;color:#9aa0c7;text-align:center;margin-top:12px}
+</style></head><body><div class="wrap">
+<section id="home" class="card"><div class="moon">🌙</div><h1>前任放下程度测试</h1><p class="sub">15 题 · 约 2 分钟 · 单选多选混合<br>凭第一感觉选。放下不是忘记，是想起时心里不再起波澜。</p><button class="btn" onclick="start()">开始测试</button><p class="hint">结果仅供娱乐和自我觉察，感情没有标准答案。</p></section>
+<section id="quiz" class="card hidden"><div class="tag" id="prog"></div><div class="bar"><i id="barfill"></i></div><div class="tag" id="qtype"></div><div class="q" id="qtext"></div><div id="opts"></div><button class="btn hidden" id="nextBtn" onclick="nextQ()">下一题</button><button class="back" id="backBtn" onclick="backQ()">← 上一题</button></section>
+<section id="result" class="card hidden"><div class="tag">你的放下指数</div><div class="score" id="score"></div><div class="bar"><i id="scorebar"></i></div><div class="name" id="rname"></div><div id="rbody"></div><h3>朋友圈文案</h3><div class="moment" id="moment"></div>
+<button class="btn" onclick="savePoster()">保存海报</button><button class="btn ghost" onclick="copyResult()">复制结果文案</button><button class="btn ghost" onclick="location.reload()">再测一次</button><p class="hint" id="copyhint"></p></section>
+</div>
+<script>
+const Q=[
+{t:"s",q:"刷手机时突然刷到前任的动态，你的第一反应是？",o:[["停下来仔细看，还点进主页翻了翻",0],["划过去了，但脑子里闪过几个画面",1],["看一眼，哦，是他，继续刷自己的",3],["心里咯噔一下，想知道他过得好不好",0]]},
+{t:"m",q:"路过你们常去的那家店，你会？",o:[["绕路走，不想经过",0],["想起他爱点什么菜",1],["进去吃一顿，味道还是那个味道",3],["站在门口愣一会儿",0],["拍照发朋友圈，配文很洒脱",2],["根本没注意这家店",3]]},
+{t:"s",q:"深夜 emo，手机拿起又放下，你最想做的是？",o:[["翻旧聊天记录，从头看到尾",0],["听歌发呆，天亮就好了",1],["给朋友发消息吐槽两句，聊完就睡",3],["打开他的对话框，打了字又删掉",0]]},
+{t:"m",q:"他留下的东西（衣服、礼物、合照），你现在怎么处理？",o:[["收在抽屉最里面，眼不见心不烦",1],["该扔的扔了，该还的还了",3],["还摆在原来的位置",0],["偶尔拿出来看看，又放回去",1],["当普通物品用，没什么感觉",3],["想处理，但一直拖着没动手",0]]},
+{t:"s",q:"朋友聚会有人提起他，你的反应是？",o:[["笑着接话，还能开两句玩笑",3],["表面没事，回家路上想了一路",1],["立刻转移话题，不想聊",1],["追问他最近怎么样",0]]},
+{t:"m",q:"听到你们一起听过的歌，你会？",o:[["切歌，听不下去",0],["跟着哼，心里酸酸的",1],["单曲循环一晚上",0],["当普通歌听完",3],["想起某段具体的回忆",1],["加入歌单，歌是好歌",3]]},
+{t:"s",q:"昨晚梦到他了，醒来之后你？",o:[["一整天都心不在焉",0],["有点恍惚，喝杯咖啡就过去了",2],["梦而已，不当回事",3],["想发消息问问他最近好不好",0]]},
+{t:"m",q:"身边出现一个对你有好感的新人，你的状态是？",o:[["总拿他和前任比",0],["愿意慢慢了解，不急着定义",3],["害怕重蹈覆辙，先躲开",1],["享受被喜欢的感觉",2],["心里还有位置被占着，装不下别人",0],["顺其自然，合不合适处了才知道",3]]},
+{t:"s",q:"他的生日（或你们的纪念日）到了，你？",o:[["提前好几天就想起来了",0],["当天才想起，愣了一下",2],["朋友提醒才知道",3],["纠结要不要发句生日快乐",1]]},
+{t:"m",q:"手机里的合照和聊天记录，你？",o:[["删干净了，云盘也没留",3],["还留着，但很少打开",1],["时不时翻出来看",0],["删了照片，聊天记录还在",2],["换手机时没迁移过去",3],["设了隐藏相册",1]]},
+{t:"s",q:"听说他有了新对象，你的第一感觉是？",o:[["心里堵得慌，想看看对方什么样",0],["有点酸，但很快平复",2],["祝福，各自往前走",3],["不信，想去求证",0]]},
+{t:"m",q:"一个人的周末，你通常怎么过？",o:[["宅着刷剧，越刷越空",1],["约朋友吃饭逛街",3],["学点新东西，忙起来",3],["想起以前周末都是和他过的",0],["运动、做饭，把自己照顾好",3],["反复想分手那天的对话",0]]},
+{t:"s",q:"想起分手时没说清的那件事，你？",o:[["还是想找他问个明白",0],["偶尔想起，有点遗憾",2],["不重要了，答案不影响现在",3],["在脑子里排练过无数次对话",0]]},
+{t:"m",q:"聊到未来规划（工作、城市、生活），你脑子里有他吗？",o:[["规划里已经没有他了",3],["偶尔会想，如果没分开会怎样",1],["做的决定还会考虑他的感受",0],["想去他所在的城市看看",1],["只想把自己的日子过好",3],["怕在某个场合遇到他",1]]},
+{t:"s",q:"如果今天在路上偶遇他，你觉得自己会？",o:[["躲开，或者假装没看见",1],["心跳加速，话都说不利索",0],["大大方方打个招呼，聊两句近况",3],["想问他，过得好吗",1]]}
+];
+const R=[{"max": 20, "name": "深夜未眠人", "psych": ["你正处在依恋系统还没有「断电」的阶段。人在一段亲密关系里，会把对方当成情绪的安放处：开心想分享，难过想求安慰。分开之后，这个习惯不会立刻消失，大脑还会下意识地去找那个人，所以你会反复想点开他的动态、翻旧记录——这不是意志力差，是依恋的惯性还在运转。", "同时你可能在经历「反刍」：同一件事在脑子里转很多圈，分手那天的话、没说清的误会、如果当时怎样就好了。反刍看起来像在解决问题，其实它只是在原地消耗你，让情绪一次次被重新点燃。夜里尤其明显，因为白天有事情占着注意力，晚上安静下来，情绪就全涌上来了。", "这个阶段最常见的误会，是觉得「我这么难受，是不是说明我们真的不该分」。难受的程度，更多说明你投入得真，不直接说明这段关系对不对。先把这两件事分开，你会轻松一点。"], "signs": ["睡前和醒来第一件事，是想看看他的动态或消息", "反复翻聊天记录和照片，越翻越清醒", "在脑子里排练和他重逢、解释、挽回的对话", "听到一首歌、路过一个地方，情绪立刻被带走", "拿身边出现的新人和他比较，越比越觉得没人比得上", "梦到他之后，一整天都提不起劲"], "stuck": "你卡住的点，往往不是「这个人」本身，而是两个未完成：一是没说清的话，总觉得问个明白就能解脱；二是为这段关系付出的自己，好像放下就等于否定那段投入。其实答案问到了也未必治愈，真正让你难受的是「失去」本身。而你的投入没有白费，它证明你有认真爱人的能力，这份能力是你的，不随他离开。", "advice": ["先做信息隔离：把他的动态屏蔽、聊天置顶取消、合照移进不常打开的文件夹。不是逃避，是减少触发，让依恋惯性有机会慢慢减弱，至少坚持三周再看变化", "给反刍设一个时间：每天留15分钟专门想他、写下来，时间到就去做别的事。想念被「安排」了，就不容易全天候偷袭你", "把想说的话写成不发出的信。写完存起来或删掉，表达完成，情绪就有了出口，不必真的发给他", "稳住作息和身体：固定睡觉时间，睡前一小时不刷手机，白天出门走走、晒晒太阳。睡眠一乱，情绪会放大好几倍", "找一两个能听你说话的人，难受时直接说「我今晚有点撑不住，陪我聊聊」。被接住的感受，能替代一部分对他的依赖", "暂时不要用新关系止痛，也不要在深夜做任何决定：不发消息、不删好友、不答应见面。所有决定放到第二天上午再看"], "heal": "你不是放不下，你只是还在疼。疼会过去的，只是需要一点时间，和对自己好一点。", "poster": "依恋的惯性还在运转，先给伤口一个不被反复揭开的机会。", "moment": "我还没有放下，但我在慢慢往前走了。"}, {"max": 40, "name": "表面云淡风轻", "psych": ["你已经走过了最疼的那一段，日常生活基本恢复了，朋友眼里你「早就好了」。但你的放下还停留在行为层面：不再联系、不再提起，心里却还有一块没有处理完。这种状态在心理学上很常见——表面适应了，心里的依恋还没有完全松绑。", "所以你会在某些瞬间突然破防：路过常去的店、听到那首歌、深夜刷到他的名字。破防不代表你倒退了，它更像一个信号，提醒你还有一部分情绪没有被好好安放。你越是告诉自己「我应该没事了」，那部分情绪就越会找机会冒出来。", "你可能还留着一些「舍不得处理」的东西：收起来的礼物、没删干净的照片、记得很清的纪念日。它们像一个个小锚点，把你和过去连着。不是东西本身重要，是处理它们等于正式承认「结束了」，这一步需要勇气。"], "signs": ["嘴上说祝福，听说他有新对象心里还是发酸", "他的东西收起来了，但一直没真正处理", "纪念日、生日的日期记得比谁都清楚", "白天状态很好，深夜偶尔情绪反扑", "对新人保持距离，怕再投入又受伤", "朋友提起他，你笑着接话，回家想了一路"], "stuck": "你卡住的点，是「不甘心」多于「舍不得」。你放不下的，常常不是他这个人，而是那段认真投入却没有结果的自己：我付出了这么多，凭什么说结束就结束。承认这份不甘心，比假装洒脱更能让你真正翻篇。", "advice": ["允许自己偶尔破防，给情绪一个出口：想哭就哭一场，哭完洗个热水澡。压抑不会让情绪消失，只会让它换个时间回来", "选一个状态好的晴天，处理留着的东西：该扔的扔、该捐的捐，照片存进硬盘深处。仪式感不是矫情，它是在给大脑一个「这件事结束了」的明确信号", "把纪念日从日历里删掉，或者在那天提前安排好和朋友的活动。用新的记忆覆盖旧的日期", "新人出现时，先不比较。问自己三个问题：和他相处我放松吗、开心吗、做自己吗。答案比「他像不像前任」重要得多", "写一封告别信给那段关系：谢谢什么、遗憾什么、学到了什么。写完封存，这是你给自己的结案陈词", "留意深夜反扑的规律：多半发生在累、饿、孤单的时候。先照顾身体，情绪往往跟着就稳了"], "heal": "表面云淡风轻，心里偶尔下雨，这很正常。雨不是倒退，是云在散开。", "poster": "表面翻篇了，心里还有一块没处理完，破防不等于倒退。", "moment": "表面云淡风轻，心里偶尔下雨。没关系，雨会停的。"}, {"max": 60, "name": "走到半路的人", "psych": ["你正处在放下过程中最真实的中间地带：情绪的浓度在下降。以前想起他是「疼」，现在更多是「酸」，再慢慢变成「哦，那段日子啊」。这说明你的依恋系统正在重新校准，他在你心里的位置，从日常必需品慢慢退回成一段回忆。", "这个阶段的特点是反复：好几天没事，某个场景又让你停顿一下。反复不是失败，是大脑在逐个「注销」和他有关的联结——每经过一次熟悉的场景而没有崩溃，那个联结就弱一分。你其实一直在进步，只是进步的曲线不是直线。", "你开始把注意力放回自己身上：工作、朋友、爱好、身体，生活的重心在一点点移回来。这正是自我重建的开始——你不再用「他的女朋友/男朋友」定义自己，而是在重新回答「我是谁、我想要什么生活」。"], "signs": ["想起他的频率明显变低，偶尔才闪过", "梦到他醒来恍惚一下，很快能投入当天的事", "能聊起这段关系，不再回避话题", "对新的人和事重新有了好奇心，但还带点谨慎", "路过旧地方，心里淡淡的，不再绕路", "开始享受一个人的时间，不觉得空了"], "stuck": "你卡住的点，是偶尔的遗憾和对新关系的小心翼翼。你怕的不是忘不掉他，是怕再认真一次又受伤。这份谨慎不是问题，它说明你在学着保护自己；只是别让它变成一道墙，把对的人也挡在外面。", "advice": ["继续填满生活，但别用忙碌麻痹自己：工作之外，留一点时间给真正喜欢的事，让快乐的来源变多", "记录进步：把「今天想起他但没难受」的时刻记下来。低落时翻一翻，你会看到自己走了多远", "对新关系保持开放但不急：可以聊天、见面、慢慢了解，不用一开始就定义，更不用拿他当模板筛选", "把从这段关系里学到的东西写下来：我需要什么、我的底线是什么、下次我想怎样爱人。这是这段感情留给你的资产", "身体照顾别落下：规律运动、好好吃饭、睡个好觉。状态好的人，看什么都更清楚", "偶尔回头看没关系，看完记得转回来。剩下的那一半路，交给时间，你只管往前走"], "heal": "走到半路的人最了不起，因为最难的那一半，你已经走完了。", "poster": "情绪从疼变成酸，依恋正在松绑，你一直在进步。", "moment": "走到半路了，回头看了一眼，继续往前。"}, {"max": 80, "name": "晨光初现", "psych": ["你基本完成了放下。他在你的生活里从主角退成了背景，想起他时心里只有淡淡的一层，像翻到一张旧照片：知道那是自己经历过的，但情绪不再跟着走。这说明你的依恋已经基本松绑，自我重建也走上了正轨。", "偶尔某个特定场景还会让你停顿一秒，这非常正常。记忆不会被删除，它只是被归档了。那一秒的停顿叫回忆，不叫放不下，不用因为它怀疑自己的状态。", "更重要的是，你开始真正享受一个人的日子，也对新的人和事重新有了好奇心。你不再需要靠一段关系来确认自己的价值，这是心理上很成熟的一个标志：你先成为了完整的自己，然后才考虑和谁分享生活。"], "signs": ["提起他语气平常，像提一个普通旧识", "他的动态刷到了，看看就划过去", "东西早就处理好了，照片在不在都无所谓", "一个人过周末很充实，不觉得缺了谁", "遇到心动的人，敢靠近，也敢保持自己的节奏", "未来规划里，全是自己想要的生活"], "stuck": "你几乎没有卡住的点了。唯一要留意的是：别为了证明自己放下了，去刻意回避或刻意接触。真正的放下是不需要证明的，平常心就是最好的状态。", "advice": ["保持现在的生活节奏，不用刻意加速，也不用回头确认", "对新关系可以认真了：你的状态已经适合开启一段健康的关系，标准是相处舒服、彼此尊重、能做自己", "把这段经历当成经验而不是伤疤：你更清楚自己要什么了，这是很多人用很久才换来的清醒", "继续经营自己的生活：朋友、爱好、成长。你的世界越丰盛，感情越是锦上添花", "偶尔想起他，笑一笑就好。那段日子真实存在过，不必否定，也不必留恋"], "heal": "天快亮了，你也快好了。其实你已经好了大半，剩下的交给日子。", "poster": "他从主角退成了背景，你先成为了完整的自己。", "moment": "天快亮了，我也快好了。"}, {"max": 100, "name": "轻舟已过万重山", "psych": ["你已经完成了放下。不是忘记，而是想起时心里平静无波：他过得好不好、和谁在一起，都不再牵动你的情绪。那段感情在你的心里被妥善归档，成了一章读完了的故事，而不是一个没解开的结。", "从心理上看，你走完了完整的哀伤和重建过程：承认结束、消化情绪、收回投入、重新定义自己。现在的你，对亲密关系既有期待，也有底气——认真爱的时候全心投入，不合适的时候也转得了身。", "这种状态最珍贵的地方，是你没有因为受过伤就关闭自己。你依然相信感情，只是更清楚自己要什么、不要什么。这是经历过、消化过之后才有的清醒。"], "signs": ["能笑着聊起他，像讲别人的故事", "他的消息完全影响不了你的心情", "新人面前不比较、不胆怯，也不急于证明", "东西该处理的都处理了，心里没有未办事项", "未来规划清晰，感情是加分项不是必需品", "提起那段日子，心里是平静的，甚至有点感谢"], "stuck": "你没有卡住的点。如果说有什么要留意的，就是别把「放下」变成新的执念——不用向任何人证明，包括你自己。你现在的状态，就是最好的证明。", "advice": ["把这份清醒带进下一段关系：认真爱，也保留自己的生活和朋友", "选人的标准可以更看重相处质量：情绪稳定、尊重边界、沟通顺畅，比心动浓度更重要", "继续经营自己的世界，你的丰盛就是最好的底气", "偶尔回望那段日子，感谢它让你成为现在的人，然后继续往前", "如果身边有朋友还在放下的路上，你的经历本身就是很好的安慰"], "heal": "轻舟已过万重山。往后的风景，是你自己挣来的。", "poster": "想起时平静无波，那段感情已经妥善归档。", "moment": "轻舟已过万重山，往后都是好风景。"}];
+let idx=0,answers=new Array(Q.length).fill(null),cur=[];
+function start(){document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render();}
+function render(){const q=Q[idx];document.getElementById('prog').textContent=(idx+1)+' / '+Q.length;document.getElementById('barfill').style.width=(idx/Q.length*100)+'%';
+document.getElementById('qtype').textContent=q.t==='s'?'单选 · 点一个自动下一题':'多选 · 选 1–3 个最像你的';
+document.getElementById('qtext').textContent=q.q;document.getElementById('backBtn').style.visibility=idx===0?'hidden':'visible';
+document.getElementById('nextBtn').classList.toggle('hidden',q.t==='s');
+const box=document.getElementById('opts');box.innerHTML='';cur=answers[idx]?[...answers[idx]]:[];
+q.o.forEach((op,i)=>{const b=document.createElement('button');b.className='opt'+(cur.includes(i)?' sel':'');b.textContent=op[0];
+b.onclick=()=>{if(q.t==='s'){answers[idx]=[i];setTimeout(nextQ,200);}else{if(cur.includes(i))cur=cur.filter(x=>x!==i);else{if(cur.length>=3)return;cur.push(i);}answers[idx]=[...cur];[...box.children].forEach((el,j)=>el.classList.toggle('sel',cur.includes(j)));}};box.appendChild(b);});}
+function nextQ(){if(Q[idx].t==='m'&&(!answers[idx]||answers[idx].length===0))return;if(idx<Q.length-1){idx++;render();}else showResult();}
+function backQ(){if(idx>0){idx--;render();}}
+let finalScore=0,finalR=null;
+function calc(){let sum=0;Q.forEach((q,i)=>{const sel=answers[i]||[];const avg=sel.reduce((a,j)=>a+q.o[j][1],0)/Math.max(sel.length,1);sum+=avg/3;});return Math.round(sum/Q.length*100);}
+function showResult(){finalScore=calc();finalR=R.find(r=>finalScore<=r.max);
+document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+document.getElementById('score').textContent=finalScore+'%';document.getElementById('scorebar').style.width=finalScore+'%';
+document.getElementById('rname').textContent=finalR.name;
+document.getElementById('rbody').innerHTML='<h3>心理状态解读</h3>'+finalR.psych.map(t=>'<p>'+t+'</p>').join('')+'<h3>典型表现</h3>'+finalR.signs.map(t=>'<div class="quote">'+t+'</div>').join('')+'<h3>你真正卡住的点</h3><p>'+finalR.stuck+'</p><h3>往前走的建议</h3>'+finalR.advice.map((t,i)=>'<div class="quote">'+(i+1)+'. '+t+'</div>').join('')+'<p style="margin-top:18px">'+finalR.heal+'</p>';
+document.getElementById('moment').textContent=finalR.moment;window.scrollTo(0,0);}
+function copyResult(){const t='我的前任放下指数 '+finalScore+'%「'+finalR.name+'」\n\n【心理状态解读】\n'+finalR.psych.join('\n')+'\n\n【典型表现】\n'+finalR.signs.join('\n')+'\n\n【你真正卡住的点】\n'+finalR.stuck+'\n\n【往前走的建议】\n'+finalR.advice.map((a,i)=>(i+1)+'. '+a).join('\n')+'\n\n'+finalR.heal+'\n'+finalR.moment;if(navigator.clipboard)navigator.clipboard.writeText(t);document.getElementById('copyhint').textContent='已复制，去粘贴吧';}
+function savePoster(){const c=document.createElement('canvas');c.width=1080;c.height=1440;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,1440);g.addColorStop(0,'#0b1026');g.addColorStop(1,'#2a1e52');x.fillStyle=g;x.fillRect(0,0,1080,1440);
+x.textAlign='center';x.font='64px sans-serif';x.fillStyle='#eef0ff';x.fillText('🌙 前任放下程度测试',540,220);
+x.font='bold 220px sans-serif';x.fillStyle='#a99cff';x.fillText(finalScore+'%',540,540);
+x.font='bold 72px sans-serif';x.fillStyle='#ffffff';x.fillText(finalR.name,540,680);
+x.font='44px sans-serif';x.fillStyle='#b9bde0';
+let lines=[],line='';for(const ch of finalR.moment){if((line+ch).length>18){lines.push(line);line=ch;}else line+=ch;}lines.push(line);
+lines.forEach((l,i)=>x.fillText(l,540,820+i*70));
+x.font='40px sans-serif';x.fillStyle='#9fd8ff';let pl=[],ln='';for(const ch of finalR.poster){if((ln+ch).length>20){pl.push(ln);ln=ch;}else ln+=ch;}pl.push(ln);pl.forEach((l,i)=>x.fillText(l,540,1080+i*62));
+x.font='36px sans-serif';x.fillStyle='#b9bde0';x.fillText('放下不是忘记，是想起时不再起波澜',540,1280);
+const a=document.createElement('a');a.download='qianren-fangxia.png';a.href=c.toDataURL('image/png');a.click();}
+</script></body></html>
